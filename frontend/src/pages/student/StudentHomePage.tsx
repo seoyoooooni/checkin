@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, type Course } from '../../api';
+import { api, type Course, type MyStanding } from '../../api';
 import { useAuth } from '../../auth/AuthContext';
 import { IconBook, IconMic, IconPlus } from '../../components/icons';
 import { PortalLayout } from '../../components/PortalLayout';
+import { RiskBadge, riskMessage } from '../../components/RiskBadge';
 import './student.css';
 
 export function StudentHomePage() {
@@ -11,13 +12,20 @@ export function StudentHomePage() {
   const navigate = useNavigate();
   const [courses, setCourses] = useState<Course[] | null>(null);
   const [error, setError] = useState('');
+  const [standings, setStandings] = useState<Map<string, MyStanding>>(new Map());
 
   useEffect(() => {
     api
       .getMyCourses()
       .then(setCourses)
       .catch((e) => setError(e instanceof Error ? e.message : '과목을 불러오지 못했어요'));
+    api
+      .getMyStandings()
+      .then((list) => setStandings(new Map(list.map((s) => [s.courseId, s]))))
+      .catch(() => {});
   }, []);
+
+  const risky = [...standings.values()].filter((s) => s.standing.risk !== 'SAFE');
 
   return (
     <PortalLayout>
@@ -34,6 +42,13 @@ export function StudentHomePage() {
           출석하기
         </button>
       </section>
+
+      {risky.length > 0 && (
+        <button className="risk-banner" onClick={() => navigate('/student/attendance')}>
+          <b>출석 주의</b>
+          <span>{risky.map((s) => `${s.courseName}: ${riskMessage(s.standing)}`).join(' · ')}</span>
+        </button>
+      )}
 
       <div className="page-head student-courses-head">
         <h2 className="page-title with-icon">
@@ -91,10 +106,24 @@ export function StudentHomePage() {
                   <dd>{c.room}</dd>
                 </div>
               </dl>
+              {standings.get(c.id)?.standing.sessions ? (
+                <CourseStandingLine standing={standings.get(c.id)!} />
+              ) : null}
             </article>
           ))}
         </div>
       )}
     </PortalLayout>
+  );
+}
+
+function CourseStandingLine({ standing }: { standing: MyStanding }) {
+  const s = standing.standing;
+  return (
+    <div className="course-standing num">
+      <span>출석률 {s.rate}%</span>
+      <span className="course-standing-msg">{riskMessage(s)}</span>
+      <RiskBadge risk={s.risk} />
+    </div>
   );
 }

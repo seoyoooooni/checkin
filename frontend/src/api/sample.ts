@@ -1,4 +1,4 @@
-import type { Api, AttendanceRecord, AttendanceSession, Course, Student, TokenTick, User } from './types';
+import type { Api, AttendancePolicy, AttendanceRecord, AttendanceSession, Course, Student, TokenTick, User } from './types';
 
 export const SAMPLE_USERS: Record<'PROFESSOR' | 'STUDENT', User> = {
   PROFESSOR: { id: 'prof-1', number: 'P2026001', name: '닉네임', role: 'PROFESSOR' },
@@ -27,6 +27,7 @@ const TOKEN = '123456';
 let session: AttendanceSession | null = null;
 let records = RECORDS.map((r) => ({ ...r }));
 let joinOpen = false;
+let policy: AttendancePolicy = { failAbsences: 4, latesPerAbsence: 3 };
 let students: Student[] = RECORDS.map((r) => ({ userId: r.userId, number: r.studentNumber, name: r.name }));
 
 function fakeTicks(onTick: (tick: TokenTick) => void) {
@@ -269,6 +270,22 @@ export const sampleApi: Api = {
   },
 
   async getCourseStats() {
+    await wait(100);
+    return [];
+  },
+
+  async getCourseReport() {
+    await wait(100);
+    return { policy: { ...policy }, averageRate: 0, warningCount: 0, failCount: 0, sessions: [], students: [] };
+  },
+
+  async updatePolicy(_courseId, next) {
+    await wait();
+    policy = { ...next };
+    return { ...policy };
+  },
+
+  async getMyStandings() {
     await wait(100);
     return [];
   },

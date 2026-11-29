@@ -153,6 +153,56 @@ export interface CourseStat {
   rate: number;
 }
 
+export type Risk = 'SAFE' | 'WARNING' | 'FAIL';
+
+export interface AttendancePolicy {
+  failAbsences: number;
+  latesPerAbsence: number;
+}
+
+export interface Standing {
+  present: number;
+  late: number;
+  absent: number;
+  suspicious: number;
+  sessions: number;
+  rate: number;
+  effectiveAbsences: number;
+  remaining: number;
+  risk: Risk;
+}
+
+export interface SessionRate {
+  sessionId: string;
+  startedAt: string;
+  attended: number;
+  total: number;
+  rate: number;
+}
+
+export interface StudentStanding {
+  userId: string;
+  number: string;
+  name: string;
+  standing: Standing;
+}
+
+export interface CourseReport {
+  policy: AttendancePolicy;
+  averageRate: number;
+  warningCount: number;
+  failCount: number;
+  sessions: SessionRate[];
+  students: StudentStanding[];
+}
+
+export interface MyStanding {
+  courseId: string;
+  courseName: string;
+  policy: AttendancePolicy;
+  standing: Standing;
+}
+
 export type CheckInCode =
   | 'PRESENT'
   | 'LATE'
@@ -205,6 +255,9 @@ export interface Api {
   decideDeviceRequest(requestId: string, approve: boolean): Promise<void>;
   importCsv(kind: ImportKind, csv: string): Promise<ImportResult>;
   getCourseStats(): Promise<CourseStat[]>;
+  getCourseReport(courseId: string): Promise<CourseReport>;
+  updatePolicy(courseId: string, policy: AttendancePolicy): Promise<AttendancePolicy>;
+  getMyStandings(): Promise<MyStanding[]>;
   checkIn(token: string, deviceId: string): Promise<CheckInResult>;
   createCourse(input: CourseInput): Promise<Course>;
   getCourse(courseId: string): Promise<Course>;

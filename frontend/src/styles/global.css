@@ -212,6 +212,19 @@ input {
   background: var(--red-50);
   color: var(--red-500);
 }
+.badge-risk-safe {
+  background: var(--green-50);
+  color: var(--green-500);
+}
+.badge-risk-warning {
+  background: var(--orange-50);
+  color: #e08600;
+}
+.badge-risk-fail {
+  background: var(--red-50);
+  color: var(--red-500);
+}
+
 .badge-live {
   background: var(--blue-500);
   color: #fff;

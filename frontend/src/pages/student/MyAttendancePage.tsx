@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, type MyAttendance } from '../../api';
+import { api, type MyAttendance, type MyStanding } from '../../api';
 import { IconChevron } from '../../components/icons';
 import { Modal } from '../../components/Modal';
 import { PortalLayout } from '../../components/PortalLayout';
+import { RiskBadge, riskMessage } from '../../components/RiskBadge';
 import { StatusBadge } from '../../components/StatusBadge';
 import './student.css';
 
@@ -19,17 +20,9 @@ const dateTime = (iso: string) =>
     hour12: false,
   });
 
-interface CourseTally {
-  courseId: string;
-  courseName: string;
-  present: number;
-  late: number;
-  absent: number;
-  total: number;
-}
-
 export function MyAttendancePage() {
   const [items, setItems] = useState<MyAttendance[] | null>(null);
+  const [standings, setStandings] = useState<MyStanding[]>([]);
   const [error, setError] = useState('');
   const [target, setTarget] = useState<MyAttendance | null>(null);
   const [reason, setReason] = useState('');
@@ -42,28 +35,11 @@ export function MyAttendancePage() {
       .getMyAttendance()
       .then(setItems)
       .catch((e) => setError(e instanceof Error ? e.message : '출석 기록을 불러오지 못했어요'));
+    api
+      .getMyStandings()
+      .then(setStandings)
+      .catch(() => {});
   }, []);
-
-  const tallies = useMemo(() => {
-    const map = new Map<string, CourseTally>();
-    for (const it of items ?? []) {
-      if (it.sessionOpen) continue;
-      const t = map.get(it.courseId) ?? {
-        courseId: it.courseId,
-        courseName: it.courseName,
-        present: 0,
-        late: 0,
-        absent: 0,
-        total: 0,
-      };
-      t.total++;
-      if (it.status === 'PRESENT') t.present++;
-      else if (it.status === 'LATE') t.late++;
-      else if (it.status === 'ABSENT') t.absent++;
-      map.set(it.courseId, t);
-    }
-    return [...map.values()];
-  }, [items]);
 
   const requestOf = (it: MyAttendance) => (requested.has(it.sessionId) ? 'PENDING' : it.requestStatus ?? null);
 
@@ -103,19 +79,29 @@ export function MyAttendancePage() {
       {!items && !error && <div className="card skeleton" style={{ height: 240 }} />}
       {items?.length === 0 && <div className="card empty">아직 출석 기록이 없어요</div>}
 
-      {tallies.length > 0 && (
+      {standings.some((t) => t.standing.sessions > 0) && (
         <div className="course-grid my-tally">
-          {tallies.map((t) => (
-            <article key={t.courseId} className="card course-card">
-              <h3 className="course-name">{t.courseName}</h3>
-              <p className="course-sub num">
-                출석 {t.present} · 지각 {t.late} · 결석 {t.absent} / {t.total}회
-              </p>
-              <p className="my-rate num">
-                {t.total ? Math.round(((t.present + t.late) / t.total) * 100) : 0}%
-              </p>
-            </article>
-          ))}
+          {standings
+            .filter((t) => t.standing.sessions > 0)
+            .map(({ courseId, courseName, policy, standing: s }) => (
+              <article key={courseId} className={`card course-card my-standing risk-${s.risk.toLowerCase()}`}>
+                <div className="my-standing-head">
+                  <h3 className="course-name">{courseName}</h3>
+                  <RiskBadge risk={s.risk} />
+                </div>
+                <p className="course-sub num">
+                  출석 {s.present} · 지각 {s.late} · 결석 {s.absent} / {s.sessions}회
+                </p>
+                <p className="my-rate num">{s.rate}%</p>
+                <p className="my-warning num">
+                  {riskMessage(s)}
+                  <span>
+                    환산 결석 {s.effectiveAbsences}/{policy.failAbsences}
+                    {policy.latesPerAbsence > 0 && ` · 지각 ${policy.latesPerAbsence}회 = 결석 1회`}
+                  </span>
+                </p>
+              </article>
+            ))}
         </div>
       )}
 

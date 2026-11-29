@@ -6,6 +6,7 @@ import { UltrasonicTransmitter } from '../../audio/transmitter';
 import { IconChevron, IconPause, IconSpeaker } from '../../components/icons';
 import { Modal } from '../../components/Modal';
 import { PortalLayout } from '../../components/PortalLayout';
+import { CourseReport } from './CourseReport';
 import { DEFAULT_VOLUME, SignalControls, loadBand, saveBand } from './SignalControls';
 import './professor.css';
 
@@ -348,6 +349,8 @@ export function CoursePage() {
           </div>
         </section>
       </div>
+
+      <CourseReport courseId={courseId} refreshKey={history} />
 
       <section className="card history">
         <div className="history-head">

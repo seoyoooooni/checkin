@@ -1,0 +1,133 @@
+.report {
+  margin-top: 16px;
+  padding: 20px 0 8px;
+}
+.report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px 16px;
+}
+.report-policy {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--grey-500);
+}
+
+.report-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 0 20px 16px;
+}
+@media (max-width: 720px) {
+  .report-tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.report-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--grey-50);
+}
+.report-tile span {
+  font-size: 13px;
+  color: var(--grey-600);
+}
+.report-tile b {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--grey-900);
+}
+.report-tile.warn b {
+  color: #e08600;
+}
+.report-tile.fail b {
+  color: var(--red-500);
+}
+
+.report-chart {
+  padding: 4px 20px 12px;
+}
+.rate-chart-wrap {
+  width: 100%;
+  min-height: 220px;
+}
+.rate-chart {
+  display: block;
+}
+.rate-grid {
+  stroke: var(--grey-100);
+}
+.rate-axis {
+  font-size: 11px;
+  fill: var(--grey-500);
+}
+.rate-bar {
+  fill: var(--blue-400);
+}
+.rate-bar.low {
+  fill: var(--orange-500);
+}
+.rate-average {
+  stroke: var(--blue-600);
+  stroke-dasharray: 4 4;
+}
+
+.report-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 20px 12px;
+}
+.report-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--grey-700);
+  cursor: pointer;
+}
+.report-number {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--grey-500);
+}
+.risk-row-warning td {
+  background: #fffaf2;
+}
+.risk-row-fail td {
+  background: #fff6f6;
+}
+.rate-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rate-track {
+  position: relative;
+  width: 64px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--grey-100);
+  overflow: hidden;
+}
+.rate-track span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--blue-400);
+}
+
+.policy-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
