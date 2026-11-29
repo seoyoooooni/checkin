@@ -1,3 +1,4 @@
 .vscode/
 deploy/.env
 deploy/README.md
+loadtest/results/
