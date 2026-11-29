@@ -38,6 +38,12 @@ public class Device {
         this.registeredAt = Instant.now();
     }
 
+    public void changeHash(String deviceHash) {
+        this.deviceHash = deviceHash;
+        this.status = "ACTIVE";
+        this.registeredAt = Instant.now();
+    }
+
     public boolean matches(String hash) {
         return deviceHash.equals(hash);
     }
@@ -48,5 +54,9 @@ public class Device {
 
     public Long getUserId() {
         return userId;
+    }
+
+    public String getDeviceHash() {
+        return deviceHash;
     }
 }

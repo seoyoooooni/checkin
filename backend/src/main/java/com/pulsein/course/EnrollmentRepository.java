@@ -16,6 +16,9 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     @Query("select e.userId from Enrollment e where e.courseId = :courseId")
     List<Long> findUserIdsByCourseId(@Param("courseId") Long courseId);
 
+    @Query("select e.courseId, count(e) from Enrollment e group by e.courseId")
+    List<Object[]> countGroupByCourse();
+
     @Query("select e.courseId from Enrollment e where e.userId = :userId")
     List<Long> findCourseIdsByUserId(@Param("userId") Long userId);
 }

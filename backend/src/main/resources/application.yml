@@ -1,17 +1,32 @@
 server:
   port: 8081
+  forward-headers-strategy: native
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5433/pulsein
+    url: jdbc:postgresql://localhost:5433/pulsein?reWriteBatchedInserts=true
     username: pulsein
     password: pulsein
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: none
   flyway:
     enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
 
 app:
   jwt:
@@ -21,5 +36,18 @@ app:
     slot-seconds: 5
     check-in-limit: 10
     check-in-window-seconds: 10
+    write-mode: ${WRITE_MODE:async}
+    worker-batch-size: 500
+    worker-name: ${WORKER_NAME:saver-1}
+  suspicion:
+    threshold: 50
+    campus-cidrs: ${CAMPUS_CIDRS:}
+    same-ip-limit: ${SAME_IP_LIMIT:30}
+    bad-token-limit: 5
+  admin:
+    number: ${ADMIN_NUMBER:}
+    password: ${ADMIN_PASSWORD:}
+  loadtest:
+    enabled: ${LOADTEST_ENABLED:false}
   seed:
     enabled: ${SEED_ENABLED:true}

@@ -9,4 +9,8 @@ public enum AttendanceStatus {
     public boolean isAttended() {
         return this == PRESENT || this == LATE;
     }
+
+    public boolean isCheckedIn() {
+        return this != ABSENT;
+    }
 }

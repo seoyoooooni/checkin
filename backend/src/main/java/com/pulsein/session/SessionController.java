@@ -20,10 +20,13 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final CourseService courseService;
+    private final OpenSessionCache openSessions;
 
-    public SessionController(SessionService sessionService, CourseService courseService) {
+    public SessionController(SessionService sessionService, CourseService courseService,
+                             OpenSessionCache openSessions) {
         this.sessionService = sessionService;
         this.courseService = courseService;
+        this.openSessions = openSessions;
     }
 
     public record StartRequest(@NotNull Integer lateAfterMin) {
@@ -45,7 +48,9 @@ public class SessionController {
     @PostMapping("/api/courses/{courseId}/sessions")
     public SessionDto start(@PathVariable Long courseId, @Valid @RequestBody StartRequest request,
                             @AuthenticationPrincipal AuthUser user) {
-        return SessionDto.from(sessionService.start(courseId, request.lateAfterMin(), user));
+        SessionDto dto = SessionDto.from(sessionService.start(courseId, request.lateAfterMin(), user));
+        openSessions.refresh();
+        return dto;
     }
 
     @PatchMapping("/api/sessions/{sessionId}")
@@ -54,7 +59,9 @@ public class SessionController {
         if (!SessionStatus.CLOSED.name().equals(request.status())) {
             throw ApiException.badRequest("지금은 출석 종료만 할 수 있어요");
         }
-        return SessionDto.from(sessionService.close(sessionId, user));
+        SessionDto dto = SessionDto.from(sessionService.close(sessionId, user));
+        openSessions.refresh();
+        return dto;
     }
 
     @GetMapping("/api/sessions/{sessionId}")

@@ -13,4 +13,7 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Course> findEnrolledCourses(@Param("userId") Long userId);
 
     List<Course> findByJoinOpenTrue();
+
+    boolean existsByNameAndSectionAndSemesterAndProfessorId(String name, String section, String semester,
+                                                            Long professorId);
 }

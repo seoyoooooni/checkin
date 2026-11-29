@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class StompAuthInterceptor implements ChannelInterceptor {
 
-    private static final Pattern TOKEN_TOPIC = Pattern.compile("^/topic/sessions/(\\d+)/token$");
+    private static final Pattern SESSION_TOPIC = Pattern.compile("^/topic/sessions/(\\d+)/(token|status)$");
     private static final Pattern JOIN_TOPIC = Pattern.compile("^/topic/courses/(\\d+)/join-token$");
 
     private final JwtProvider jwtProvider;
@@ -57,7 +57,7 @@ public class StompAuthInterceptor implements ChannelInterceptor {
         if (user == null || destination == null || !user.isProfessor()) {
             throw new MessagingException("권한이 없어요");
         }
-        Matcher session = TOKEN_TOPIC.matcher(destination);
+        Matcher session = SESSION_TOPIC.matcher(destination);
         if (session.matches() && sessionService.isOwner(Long.valueOf(session.group(1)), user.id())) {
             return;
         }

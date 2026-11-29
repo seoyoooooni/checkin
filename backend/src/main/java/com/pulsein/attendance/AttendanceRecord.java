@@ -46,16 +46,10 @@ public class AttendanceRecord {
     @Column(name = "suspicion_score", nullable = false)
     private int suspicionScore;
 
-    protected AttendanceRecord() {
-    }
+    @Column(name = "suspicion_reasons")
+    private String suspicionReasons;
 
-    public static AttendanceRecord checkedIn(Long sessionId, Long userId, Long deviceId, long tokenSlot,
-                                             String ipHash, AttendanceStatus status, Instant submittedAt) {
-        AttendanceRecord r = new AttendanceRecord();
-        r.sessionId = sessionId;
-        r.userId = userId;
-        r.applyCheckIn(deviceId, tokenSlot, ipHash, status, submittedAt);
-        return r;
+    protected AttendanceRecord() {
     }
 
     public static AttendanceRecord manual(Long sessionId, Long userId, AttendanceStatus status) {
@@ -64,16 +58,6 @@ public class AttendanceRecord {
         r.userId = userId;
         r.applyManual(status);
         return r;
-    }
-
-    public void applyCheckIn(Long deviceId, long tokenSlot, String ipHash, AttendanceStatus status,
-                             Instant submittedAt) {
-        this.deviceId = deviceId;
-        this.tokenSlot = tokenSlot;
-        this.ipHash = ipHash;
-        this.status = status;
-        this.submittedAt = submittedAt;
-        this.manual = false;
     }
 
     public void applyManual(AttendanceStatus status) {
@@ -108,5 +92,13 @@ public class AttendanceRecord {
 
     public boolean isManual() {
         return manual;
+    }
+
+    public int getSuspicionScore() {
+        return suspicionScore;
+    }
+
+    public String getSuspicionReasons() {
+        return suspicionReasons;
     }
 }

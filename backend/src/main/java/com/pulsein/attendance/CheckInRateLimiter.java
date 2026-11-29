@@ -1,49 +1,40 @@
 package com.pulsein.attendance;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CheckInRateLimiter {
 
+    private final StringRedisTemplate redis;
     private final int limit;
-    private final long windowMillis;
-    private final Map<Long, Deque<Long>> hits = new ConcurrentHashMap<>();
+    private final Duration window;
 
-    public CheckInRateLimiter(@Value("${app.attendance.check-in-limit}") int limit,
+    public CheckInRateLimiter(StringRedisTemplate redis,
+                              @Value("${app.attendance.check-in-limit}") int limit,
                               @Value("${app.attendance.check-in-window-seconds}") int windowSeconds) {
+        this.redis = redis;
         this.limit = limit;
-        this.windowMillis = windowSeconds * 1000L;
+        this.window = Duration.ofSeconds(windowSeconds);
     }
 
     public boolean tryAcquire(Long userId) {
-        long now = System.currentTimeMillis();
-        Deque<Long> q = hits.computeIfAbsent(userId, k -> new ArrayDeque<>());
-        synchronized (q) {
-            while (!q.isEmpty() && now - q.peekFirst() > windowMillis) {
-                q.pollFirst();
-            }
-            if (q.size() >= limit) {
-                return false;
-            }
-            q.addLast(now);
+        String key = "ratelimit:" + userId;
+        Long count = redis.opsForValue().increment(key);
+        if (count == null) {
             return true;
         }
-    }
-
-    @Scheduled(fixedRate = 60_000)
-    public void evictIdle() {
-        long now = System.currentTimeMillis();
-        hits.entrySet().removeIf(e -> {
-            synchronized (e.getValue()) {
-                Long last = e.getValue().peekLast();
-                return last == null || now - last > windowMillis;
+        if (count == 1L) {
+            redis.expire(key, window);
+        } else if (count > limit) {
+            Long ttl = redis.getExpire(key);
+            if (ttl != null && ttl < 0) {
+                redis.expire(key, window);
             }
-        });
+            return false;
+        }
+        return true;
     }
 }
