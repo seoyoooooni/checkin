@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,12 +37,14 @@ public class ManualRequestService {
     private final UserRepository users;
     private final RecordService recordService;
     private final AttendanceCache cache;
+    private final ApplicationEventPublisher events;
 
     public ManualRequestService(ManualRequestRepository requests, SessionRepository sessions,
                                 SessionService sessionService, CourseService courseService,
                                 OpenSessionCache openSessions, EnrollmentRepository enrollments,
                                 AttendanceRecordRepository records, UserRepository users,
-                                RecordService recordService, AttendanceCache cache) {
+                                RecordService recordService, AttendanceCache cache,
+                                ApplicationEventPublisher events) {
         this.requests = requests;
         this.sessions = sessions;
         this.sessionService = sessionService;
@@ -52,6 +55,7 @@ public class ManualRequestService {
         this.users = users;
         this.recordService = recordService;
         this.cache = cache;
+        this.events = events;
     }
 
     public record OpenSessionDto(String sessionId, String courseId, String courseName, Instant startedAt) {
@@ -101,6 +105,7 @@ public class ManualRequestService {
             throw ApiException.conflict("이미 요청했어요");
         }
         cache.bump(sessionId);
+        events.publishEvent(new ManualRequestEvent(sessionId, userId, ManualRequestEvent.Kind.REQUESTED));
         return toDto(saved, session, users.findById(userId).orElse(null));
     }
 
@@ -135,8 +140,10 @@ public class ManualRequestService {
         if (request.getStatus() != ManualRequest.Status.PENDING) {
             throw ApiException.conflict("이미 처리한 요청이에요");
         }
+        ManualRequestEvent.Kind kind;
         if ("REJECTED".equals(decision)) {
             request.decide(false, user.id());
+            kind = ManualRequestEvent.Kind.REJECTED;
         } else {
             AttendanceStatus status = RecordController.parseStatus(decision);
             if (!status.isAttended()) {
@@ -144,8 +151,12 @@ public class ManualRequestService {
             }
             recordService.mark(request.getSessionId(), request.getUserId(), status, user, "수동 출석 요청 승인");
             request.decide(true, user.id());
+            kind = status == AttendanceStatus.LATE
+                    ? ManualRequestEvent.Kind.APPROVED_LATE
+                    : ManualRequestEvent.Kind.APPROVED_PRESENT;
         }
         cache.bump(request.getSessionId());
+        events.publishEvent(new ManualRequestEvent(request.getSessionId(), request.getUserId(), kind));
     }
 
     private List<RequestDto> toDtos(List<ManualRequest> list, Map<Long, AttendanceSession> sessionsById) {

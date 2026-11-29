@@ -6,6 +6,7 @@ import com.pulsein.course.CourseService;
 import java.security.SecureRandom;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,13 +19,16 @@ public class SessionService {
     private final SessionRepository sessions;
     private final CourseService courseService;
     private final int slotSeconds;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
     public SessionService(SessionRepository sessions, CourseService courseService,
-                          @Value("${app.attendance.slot-seconds}") int slotSeconds) {
+                          @Value("${app.attendance.slot-seconds}") int slotSeconds,
+                          ApplicationEventPublisher events) {
         this.sessions = sessions;
         this.courseService = courseService;
         this.slotSeconds = slotSeconds;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -43,11 +47,14 @@ public class SessionService {
         }
         byte[] secret = new byte[SECRET_BYTES];
         random.nextBytes(secret);
+        AttendanceSession session;
         try {
-            return sessions.saveAndFlush(new AttendanceSession(courseId, lateAfterMin, slotSeconds, secret));
+            session = sessions.saveAndFlush(new AttendanceSession(courseId, lateAfterMin, slotSeconds, secret));
         } catch (DataIntegrityViolationException e) {
             throw ApiException.conflict("이미 진행 중인 출석이 있어요");
         }
+        events.publishEvent(new SessionStartedEvent(session.getId(), courseId));
+        return session;
     }
 
     @Transactional

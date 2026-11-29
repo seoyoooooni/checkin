@@ -44,6 +44,9 @@ app:
     campus-cidrs: ${CAMPUS_CIDRS:}
     same-ip-limit: ${SAME_IP_LIMIT:30}
     bad-token-limit: 5
+  push:
+    subject: ${PUSH_SUBJECT:mailto:admin@pulsein.duckdns.org}
+    allowed-hosts: fcm.googleapis.com,push.services.mozilla.com,push.apple.com,notify.windows.com
   admin:
     number: ${ADMIN_NUMBER:}
     password: ${ADMIN_PASSWORD:}
