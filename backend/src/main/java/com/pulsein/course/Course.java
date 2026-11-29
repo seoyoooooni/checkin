@@ -43,6 +43,12 @@ public class Course {
     @Column(name = "join_opened_at")
     private Instant joinOpenedAt;
 
+    @Column(name = "fail_absences", nullable = false)
+    private int failAbsences = 4;
+
+    @Column(name = "lates_per_absence", nullable = false)
+    private int latesPerAbsence = 3;
+
     protected Course() {
     }
 
@@ -68,6 +74,19 @@ public class Course {
 
     public Instant getJoinOpenedAt() {
         return joinOpenedAt;
+    }
+
+    public void updatePolicy(int failAbsences, int latesPerAbsence) {
+        this.failAbsences = failAbsences;
+        this.latesPerAbsence = latesPerAbsence;
+    }
+
+    public int getFailAbsences() {
+        return failAbsences;
+    }
+
+    public int getLatesPerAbsence() {
+        return latesPerAbsence;
     }
 
     public Course(String name, String section, String semester, Long professorId, String room, String schedule) {
