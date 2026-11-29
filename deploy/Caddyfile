@@ -9,6 +9,9 @@
 		reverse_proxy backend:8081
 	}
 
+	@nocache path /sw.js /manifest.webmanifest
+	header @nocache Cache-Control "no-cache"
+
 	handle {
 		root * /srv
 		try_files {path} /index.html

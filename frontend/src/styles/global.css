@@ -412,6 +412,7 @@ input[type='range'].slider::-moz-range-thumb {
   border-bottom: 1px solid var(--line);
 }
 .portal-header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -437,6 +438,64 @@ input[type='range'].slider::-moz-range-thumb {
 }
 .portal-spacer {
   flex: 1;
+}
+.notify {
+  position: relative;
+}
+.notify-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--grey-700);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.notify-btn.on {
+  border-color: var(--blue-100);
+  background: var(--blue-50);
+  color: var(--blue-600);
+}
+.notify-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 280px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-pop);
+}
+.notify-pop b {
+  font-size: 15px;
+}
+.notify-pop p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--grey-600);
+}
+.notify-actions {
+  display: flex;
+  gap: 6px;
+}
+.notify-actions .btn {
+  flex: 1;
+}
+.notify-pop .notify-msg {
+  color: var(--blue-600);
+  font-weight: 600;
 }
 .user-chip {
   display: inline-flex;
@@ -543,6 +602,19 @@ input[type='range'].slider::-moz-range-thumb {
   .portal-logo {
     height: 22px;
   }
+  .notify-label {
+    display: none;
+  }
+  .notify {
+    position: static;
+  }
+  .notify-pop {
+    top: 64px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+  .notify-btn,
   .user-chip,
   .logout-btn {
     height: 36px;

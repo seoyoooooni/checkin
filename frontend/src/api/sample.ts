@@ -289,4 +289,22 @@ export const sampleApi: Api = {
     await wait(100);
     return [];
   },
+
+  async getPushStatus() {
+    await wait(100);
+    return { publicKey: '', subscribed: false };
+  },
+
+  async savePushSubscription() {
+    await wait();
+  },
+
+  async deletePushSubscription() {
+    await wait();
+  },
+
+  async sendTestPush() {
+    await wait();
+    return { sent: 0, total: 0 };
+  },
 };

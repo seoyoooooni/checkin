@@ -29,6 +29,7 @@ services:
       CAMPUS_CIDRS: ${CAMPUS_CIDRS:-}
       ADMIN_NUMBER: ${ADMIN_NUMBER:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PUSH_SUBJECT: ${PUSH_SUBJECT:-mailto:admin@pulsein.duckdns.org}
     depends_on:
       postgres:
         condition: service_healthy

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { homePathOf, useAuth } from '../auth/AuthContext';
 import { IconLogout } from './icons';
+import { NotificationButton } from './NotificationButton';
 
 export function PortalLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -15,6 +16,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
             <img src="/logo.png" alt="PulseIn" className="portal-logo" />
           </Link>
           <span className="portal-spacer" />
+          {user && <NotificationButton />}
           {user && (
             <div className="user-chip">
               <b className="num">
@@ -25,8 +27,8 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           )}
           <button
             className="logout-btn"
-            onClick={() => {
-              logout();
+            onClick={async () => {
+              await logout();
               navigate('/login', { replace: true });
             }}
           >

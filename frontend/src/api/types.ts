@@ -225,6 +225,11 @@ export interface TokenTick {
   expiresAt: number;
 }
 
+export interface PushStatus {
+  publicKey: string;
+  subscribed: boolean;
+}
+
 export interface LoginResult {
   accessToken: string;
   user: User;
@@ -258,6 +263,10 @@ export interface Api {
   getCourseReport(courseId: string): Promise<CourseReport>;
   updatePolicy(courseId: string, policy: AttendancePolicy): Promise<AttendancePolicy>;
   getMyStandings(): Promise<MyStanding[]>;
+  getPushStatus(): Promise<PushStatus>;
+  savePushSubscription(subscription: PushSubscriptionJSON): Promise<void>;
+  deletePushSubscription(endpoint: string): Promise<void>;
+  sendTestPush(): Promise<{ sent: number; total: number }>;
   checkIn(token: string, deviceId: string): Promise<CheckInResult>;
   createCourse(input: CourseInput): Promise<Course>;
   getCourse(courseId: string): Promise<Course>;

@@ -110,3 +110,9 @@ export const IconPlus = ({ size, ...p }: P) => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 );
+
+export const IconBell = ({ size, ...p }: P) => (
+  <svg {...base(size)} strokeWidth={1.8} {...p}>
+    <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0" />
+  </svg>
+);

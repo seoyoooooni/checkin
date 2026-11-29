@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, previewUser, type Role, type User } from '../api';
 import { loadAuth, onAuthChange, saveAuth, type StoredAuth } from '../api/storage';
+import { forgetPushOnLogout } from '../push';
 
 interface AuthValue {
   user: User | null;
   login: (number: string, password: string) => Promise<User>;
   signup: (number: string, name: string, password: string) => Promise<User>;
-  logout: () => void;
+  logout: () => Promise<void>;
   enterAs: (role: Extract<Role, 'PROFESSOR' | 'STUDENT'>) => User;
 }
 
@@ -31,7 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    await Promise.race([forgetPushOnLogout(), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
     saveAuth(null);
     setAuth(null);
   }, []);
