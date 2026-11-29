@@ -56,6 +56,8 @@ export interface AttendanceSession {
 export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'SUSPICIOUS';
 export type ManualStatus = Exclude<AttendanceStatus, 'SUSPICIOUS'>;
 
+export type SuspicionReason = 'OFF_CAMPUS' | 'SHARED_DEVICE' | 'IP_BURST' | 'BAD_TOKENS';
+
 export interface AttendanceRecord {
   userId: string;
   studentNumber: string;
@@ -63,6 +65,92 @@ export interface AttendanceRecord {
   status: AttendanceStatus;
   submittedAt: string | null;
   manual: boolean;
+  suspicionScore?: number;
+  suspicionReasons?: SuspicionReason[];
+}
+
+export interface AttendanceCounts {
+  present: number;
+  late: number;
+  suspicious: number;
+  absent: number;
+  total: number;
+}
+
+export interface SessionStatusPush extends AttendanceCounts {
+  version: number;
+  pendingRequests: number;
+}
+
+export interface SessionSummary {
+  id: string;
+  startedAt: string;
+  endedAt: string | null;
+  status: SessionStatus;
+  lateAfterMin: number;
+  counts: AttendanceCounts;
+}
+
+export interface OpenSession {
+  sessionId: string;
+  courseId: string;
+  courseName: string;
+  startedAt: string;
+}
+
+export type ManualRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type ManualDecision = 'PRESENT' | 'LATE' | 'REJECTED';
+
+export interface ManualRequest {
+  id: string;
+  sessionId: string;
+  sessionStartedAt: string | null;
+  userId: string;
+  studentNumber: string;
+  name: string;
+  reason: string | null;
+  status: ManualRequestStatus;
+  createdAt: string;
+}
+
+export interface MyAttendance {
+  sessionId: string;
+  courseId: string;
+  courseName: string;
+  startedAt: string;
+  sessionOpen: boolean;
+  status: AttendanceStatus;
+  submittedAt: string | null;
+  manual: boolean;
+  requestStatus?: ManualRequestStatus | null;
+}
+
+export interface DeviceRequest {
+  id: string;
+  userId: string;
+  number: string;
+  name: string;
+  createdAt: string;
+}
+
+export type ImportKind = 'users' | 'courses' | 'enrollments';
+
+export interface ImportResult {
+  created: number;
+  skipped: number;
+  errors: string[];
+}
+
+export interface CourseStat {
+  courseId: string;
+  name: string;
+  section: string;
+  semester: string;
+  professorName: string;
+  students: number;
+  sessions: number;
+  attended: number;
+  rate: number;
 }
 
 export type CheckInCode =
@@ -103,6 +191,20 @@ export interface Api {
   getRecords(sessionId: string): Promise<AttendanceRecord[]>;
   markAttendance(sessionId: string, userId: string, status: ManualStatus): Promise<void>;
   subscribeToken(sessionId: string, onTick: (tick: TokenTick) => void, onError?: (message: string) => void): () => void;
+  subscribeStatus(sessionId: string, onStatus: (status: SessionStatusPush) => void): () => void;
+  getSessionRequests(sessionId: string): Promise<ManualRequest[]>;
+  getCourseRequests(courseId: string): Promise<ManualRequest[]>;
+  decideRequest(requestId: string, decision: ManualDecision): Promise<void>;
+  getCourseSessions(courseId: string): Promise<SessionSummary[]>;
+  exportCourse(courseId: string): Promise<{ blob: Blob; filename: string }>;
+  getOpenSessions(): Promise<OpenSession[]>;
+  requestManual(sessionId: string, reason: string): Promise<ManualRequest>;
+  getMyAttendance(): Promise<MyAttendance[]>;
+  requestDeviceChange(deviceId: string): Promise<{ status: 'PENDING' | 'REGISTERED' }>;
+  getDeviceRequests(): Promise<DeviceRequest[]>;
+  decideDeviceRequest(requestId: string, approve: boolean): Promise<void>;
+  importCsv(kind: ImportKind, csv: string): Promise<ImportResult>;
+  getCourseStats(): Promise<CourseStat[]>;
   checkIn(token: string, deviceId: string): Promise<CheckInResult>;
   createCourse(input: CourseInput): Promise<Course>;
   getCourse(courseId: string): Promise<Course>;

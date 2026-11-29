@@ -56,4 +56,5 @@ export function useAuth() {
   return v;
 }
 
-export const homePathOf = (user: User) => (user.role === 'PROFESSOR' ? '/professor' : '/student');
+export const homePathOf = (user: User) =>
+  user.role === 'PROFESSOR' ? '/professor' : user.role === 'ADMIN' ? '/admin' : '/student';

@@ -251,3 +251,77 @@
   line-height: 1.5;
   color: var(--grey-600);
 }
+
+.student-head-actions {
+  display: flex;
+  gap: 8px;
+}
+.manual-box .manual-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.manual-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--red-500);
+}
+.my-tally {
+  margin-bottom: 16px;
+}
+.my-rate {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--blue-500);
+}
+.my-list {
+  padding: 4px 0;
+}
+.my-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+}
+.my-row + .my-row {
+  border-top: 1px solid var(--grey-100);
+}
+.my-when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--grey-500);
+}
+.my-when b {
+  font-size: 15px;
+  color: var(--grey-900);
+}
+.my-extra {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  width: 72px;
+  white-space: nowrap;
+}
+.my-rejected {
+  color: var(--grey-500);
+}
+.my-manual {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue-600);
+}
+.input.my-reason {
+  width: 100%;
+  height: auto;
+  min-height: 104px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  resize: vertical;
+  font: inherit;
+}

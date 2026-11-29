@@ -6,8 +6,11 @@ import { SignupPage } from './pages/SignupPage';
 import { CourseListPage } from './pages/professor/CourseListPage';
 import { CoursePage } from './pages/professor/CoursePage';
 import { SessionPage } from './pages/professor/SessionPage';
+import { AdminPage } from './pages/admin/AdminPage';
+import { LabPage } from './pages/lab/LabPage';
 import { CheckInPage } from './pages/student/CheckInPage';
 import { JoinPage } from './pages/student/JoinPage';
+import { MyAttendancePage } from './pages/student/MyAttendancePage';
 import { StudentHomePage } from './pages/student/StudentHomePage';
 
 function Home() {
@@ -71,6 +74,23 @@ export default function App() {
               </RequireRole>
             }
           />
+          <Route
+            path="/student/attendance"
+            element={
+              <RequireRole role="STUDENT">
+                <MyAttendancePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <RequireRole role="ADMIN">
+                <AdminPage />
+              </RequireRole>
+            }
+          />
+          <Route path="/lab" element={<LabPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </BrowserRouter>

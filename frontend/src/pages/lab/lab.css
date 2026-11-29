@@ -1,0 +1,68 @@
+.lab {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+.lab-head h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 800;
+}
+.lab-head p {
+  margin: 0 0 20px;
+  color: var(--grey-600);
+  line-height: 1.6;
+}
+.lab-mode {
+  margin-bottom: 16px;
+}
+.lab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.lab-code-row {
+  display: flex;
+  gap: 8px;
+}
+.lab-code {
+  flex: 1;
+  font-size: 28px;
+  letter-spacing: 6px;
+}
+.lab-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.lab-fields .input {
+  width: 100%;
+}
+.lab-status {
+  margin: 0;
+  font-weight: 600;
+  color: var(--blue-500);
+}
+.lab-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--grey-500);
+  line-height: 1.6;
+}
+.lab-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab-summary-actions {
+  display: flex;
+  gap: 8px;
+}
+.lab-card .history-table td:first-child,
+.lab-card .history-table th:first-child {
+  padding-left: 0;
+}

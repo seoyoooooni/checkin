@@ -39,10 +39,15 @@ export function StudentHomePage() {
         <h2 className="page-title with-icon">
           <IconBook size={26} />내 수강 과목
         </h2>
-        <button className="btn btn-secondary" onClick={() => navigate('/student/join')}>
-          <IconPlus size={18} />
-          강의 참여
-        </button>
+        <div className="student-head-actions">
+          <button className="btn btn-grey" onClick={() => navigate('/student/attendance')}>
+            내 출석 기록
+          </button>
+          <button className="btn btn-secondary" onClick={() => navigate('/student/join')}>
+            <IconPlus size={18} />
+            강의 참여
+          </button>
+        </div>
       </div>
 
       {error && <div className="card empty">{error}</div>}

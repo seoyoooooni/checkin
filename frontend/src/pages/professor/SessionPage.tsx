@@ -6,18 +6,20 @@ import {
   type AttendanceSession,
   type AttendanceStatus,
   type Course,
+  type ManualDecision,
+  type ManualRequest,
   type ManualStatus,
 } from '../../api';
 import type { BandId } from '../../audio/protocol';
 import { UltrasonicTransmitter } from '../../audio/transmitter';
 import { IconChevron, IconPause, IconSearch, IconSpeaker } from '../../components/icons';
 import { Modal } from '../../components/Modal';
-import { statusLabel } from '../../components/StatusBadge';
+import { reasonLabel, statusLabel } from '../../components/StatusBadge';
 import { PortalLayout } from '../../components/PortalLayout';
 import { DEFAULT_VOLUME, SignalControls, loadBand, saveBand } from './SignalControls';
 import './professor.css';
 
-const POLL_MS = 3000;
+const POLL_MS = 15_000;
 
 type Filter = 'ALL' | AttendanceStatus;
 const FILTERS: { key: Filter; label: string }[] = [
@@ -25,6 +27,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'PRESENT', label: '출석' },
   { key: 'LATE', label: '지각' },
   { key: 'ABSENT', label: '미출석' },
+  { key: 'SUSPICIOUS', label: '의심' },
 ];
 
 const NEXT_STATUS: Record<AttendanceStatus, ManualStatus> = {
@@ -66,6 +69,10 @@ export function SessionPage() {
   const pendingRef = useRef(0);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [requests, setRequests] = useState<ManualRequest[]>([]);
+  const [deciding, setDeciding] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState('');
+  const versionRef = useRef(-1);
 
   const open = session?.status === 'OPEN';
 
@@ -86,13 +93,32 @@ export function SessionPage() {
     } catch {}
   }, [sessionId]);
 
+  const loadRequests = useCallback(async () => {
+    try {
+      setRequests(await api.getSessionRequests(sessionId));
+    } catch {}
+  }, [sessionId]);
+
+  const reload = useCallback(() => {
+    void loadRecords();
+    void loadRequests();
+  }, [loadRecords, loadRequests]);
+
   useEffect(() => {
     if (!session) return;
-    void loadRecords();
+    reload();
     if (session.status !== 'OPEN') return;
-    const id = window.setInterval(loadRecords, POLL_MS);
-    return () => clearInterval(id);
-  }, [session, loadRecords]);
+    const id = window.setInterval(reload, POLL_MS);
+    const stop = api.subscribeStatus(sessionId, (push) => {
+      if (push.version === versionRef.current) return;
+      versionRef.current = push.version;
+      reload();
+    });
+    return () => {
+      clearInterval(id);
+      stop();
+    };
+  }, [session, sessionId, reload]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250);
@@ -182,6 +208,20 @@ export function SessionPage() {
     } finally {
       pendingRef.current--;
       if (pendingRef.current === 0) void loadRecords();
+    }
+  };
+
+  const decide = async (request: ManualRequest, decision: ManualDecision) => {
+    setDeciding(request.id);
+    setRequestError('');
+    try {
+      await api.decideRequest(request.id, decision);
+      setRequests((prev) => prev.filter((r) => r.id !== request.id));
+      void loadRecords();
+    } catch (e) {
+      setRequestError(e instanceof Error ? e.message : '요청을 처리하지 못했어요');
+    } finally {
+      setDeciding(null);
     }
   };
 
@@ -316,6 +356,7 @@ export function SessionPage() {
               <Stat label="출석" value={counts.PRESENT} tone="green" />
               <Stat label="지각" value={counts.LATE} tone="orange" />
               <Stat label="미출석" value={counts.ABSENT} tone="grey" />
+              {counts.SUSPICIOUS > 0 && <Stat label="의심" value={counts.SUSPICIOUS} tone="red" />}
               <Stat label="출석률" value={`${rate}%`} tone="blue" />
             </div>
             <div className="stack-bar" aria-hidden>
@@ -324,10 +365,41 @@ export function SessionPage() {
             </div>
           </div>
 
+          {requests.length > 0 && (
+            <div className="card requests">
+              <h2 className="card-title num">수동 출석 요청 {requests.length}건</h2>
+              <ul className="request-list">
+                {requests.map((r) => (
+                  <li key={r.id} className="request-row">
+                    <div className="request-who">
+                      <b>{r.name}</b>
+                      <span className="num">{r.studentNumber}</span>
+                      <span className="num">{clock(r.createdAt)} 요청</span>
+                    </div>
+                    {r.reason && <p className="request-reason">{r.reason}</p>}
+                    <div className="request-actions">
+                      <button
+                        className="btn btn-primary btn-sm"
+                        disabled={deciding === r.id}
+                        onClick={() => decide(r, approvalStatus(session, r))}
+                      >
+                        승인
+                      </button>
+                      <button className="btn btn-grey btn-sm" disabled={deciding === r.id} onClick={() => decide(r, 'REJECTED')}>
+                        거절
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {requestError && <p className="error-text">{requestError}</p>}
+            </div>
+          )}
+
           <div className="card roster">
             <div className="roster-tools">
               <div className="segmented roster-filter">
-                {FILTERS.map((f) => (
+                {FILTERS.filter((f) => f.key !== 'SUSPICIOUS' || counts.SUSPICIOUS > 0).map((f) => (
                   <button key={f.key} className={filter === f.key ? 'active' : ''} onClick={() => setFilter(f.key)}>
                     {f.label}
                     <span className="num">{f.key === 'ALL' ? total : counts[f.key]}</span>
@@ -368,6 +440,11 @@ export function SessionPage() {
                         </span>
                         <span className="roster-sub num">{r.studentNumber}</span>
                         {r.submittedAt && <span className="roster-sub num">{clock(r.submittedAt)}</span>}
+                        {r.status === 'SUSPICIOUS' && (
+                          <span className="roster-flag">
+                            {(r.suspicionReasons ?? []).map(reasonLabel).join(', ') || '확인 필요'}
+                          </span>
+                        )}
                       </span>
                     </button>
                   ))}
@@ -399,6 +476,11 @@ export function SessionPage() {
       </Modal>
     </PortalLayout>
   );
+}
+
+function approvalStatus(session: AttendanceSession, request: ManualRequest): ManualDecision {
+  const late = Date.parse(request.createdAt) - Date.parse(session.startedAt) > session.lateAfterMin * 60_000;
+  return late ? 'LATE' : 'PRESENT';
 }
 
 function Stat({ label, value, tone }: { label: string; value: number | string; tone: string }) {

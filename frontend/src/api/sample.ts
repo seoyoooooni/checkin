@@ -179,4 +179,97 @@ export const sampleApi: Api = {
     await wait();
     return courseNow();
   },
+
+  subscribeStatus() {
+    return () => {};
+  },
+
+  async getSessionRequests() {
+    await wait(100);
+    return [];
+  },
+
+  async getCourseRequests() {
+    await wait(100);
+    return [];
+  },
+
+  async decideRequest() {
+    await wait();
+  },
+
+  async getCourseSessions() {
+    await wait(100);
+    if (!session) return [];
+    const counts = { present: 1, late: 1, suspicious: 0, absent: 1, total: 3 };
+    return [{ id: session.id, startedAt: session.startedAt, endedAt: session.endedAt, status: session.status, lateAfterMin: session.lateAfterMin, counts }];
+  },
+
+  async exportCourse() {
+    await wait();
+    const csv = '\uFEFF학번,이름,출석\r\n' + records.map((r) => `${r.studentNumber},${r.name},${r.status}`).join('\r\n');
+    return { blob: new Blob([csv], { type: 'text/csv' }), filename: `${COURSE.name}_출석부.csv` };
+  },
+
+  async getOpenSessions() {
+    await wait(100);
+    return session?.status === 'OPEN'
+      ? [{ sessionId: session.id, courseId: COURSE.id, courseName: COURSE.name, startedAt: session.startedAt }]
+      : [];
+  },
+
+  async requestManual(sessionId, reason) {
+    await wait();
+    return {
+      id: `req-${Date.now()}`,
+      sessionId,
+      sessionStartedAt: session?.startedAt ?? null,
+      userId: SAMPLE_USERS.STUDENT.id,
+      studentNumber: SAMPLE_USERS.STUDENT.number,
+      name: SAMPLE_USERS.STUDENT.name,
+      reason,
+      status: 'PENDING',
+      createdAt: new Date().toISOString(),
+    };
+  },
+
+  async getMyAttendance() {
+    await wait(100);
+    return [
+      {
+        sessionId: 'session-0',
+        courseId: COURSE.id,
+        courseName: COURSE.name,
+        startedAt: minutesAgo(60 * 24 * 7),
+        sessionOpen: false,
+        status: 'PRESENT',
+        submittedAt: minutesAgo(60 * 24 * 7 - 1),
+        manual: false,
+      },
+    ];
+  },
+
+  async requestDeviceChange() {
+    await wait();
+    return { status: 'PENDING' };
+  },
+
+  async getDeviceRequests() {
+    await wait(100);
+    return [];
+  },
+
+  async decideDeviceRequest() {
+    await wait();
+  },
+
+  async importCsv() {
+    await wait();
+    return { created: 0, skipped: 0, errors: [] };
+  },
+
+  async getCourseStats() {
+    await wait(100);
+    return [];
+  },
 };

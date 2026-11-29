@@ -1,0 +1,117 @@
+.admin-tabs {
+  max-width: 480px;
+  margin-bottom: 16px;
+}
+.admin-card {
+  padding: 8px 0;
+}
+.admin-card > .error-text,
+.admin-card > .empty {
+  padding: 0 20px;
+}
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+}
+.admin-row + .admin-row {
+  border-top: 1px solid var(--grey-100);
+}
+.admin-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1;
+  min-width: 180px;
+  font-size: 14px;
+  color: var(--grey-600);
+}
+.admin-who b {
+  font-size: 15px;
+  color: var(--grey-900);
+}
+.admin-import {
+  padding: 20px;
+}
+.admin-kinds {
+  max-width: 360px;
+}
+.admin-hint {
+  margin: 14px 0 10px;
+  font-size: 14px;
+  color: var(--grey-600);
+}
+.input.admin-csv {
+  width: 100%;
+  height: auto;
+  min-height: 220px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.admin-import-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.admin-import-actions label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.admin-result {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--grey-50);
+  font-size: 14px;
+}
+.admin-result p {
+  margin: 0;
+  font-weight: 600;
+}
+.admin-result ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--red-500);
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.admin-table th,
+.admin-table td {
+  padding: 10px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-top: 1px solid var(--grey-100);
+}
+.admin-table th {
+  font-weight: 600;
+  color: var(--grey-500);
+  border-top: 0;
+}
+.admin-bar {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 3px;
+  background: var(--grey-100);
+  overflow: hidden;
+}
+.admin-bar span {
+  display: block;
+  height: 100%;
+  background: var(--blue-500);
+}
+.admin-scroll {
+  overflow-x: auto;
+}

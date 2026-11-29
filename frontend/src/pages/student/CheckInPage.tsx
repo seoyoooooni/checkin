@@ -6,6 +6,7 @@ import { CODE_LENGTH } from '../../audio/protocol';
 import { ReceiverError, UltrasonicReceiver } from '../../audio/receiver';
 import { IconAlert, IconCheck, IconChevron, IconX } from '../../components/icons';
 import { Hero, Pulse, ResultIcon, SignalBars } from './ListenUi';
+import { DeviceChangeBox, ManualRequestBox } from './ManualRequestBox';
 import { PortalLayout } from '../../components/PortalLayout';
 import './student.css';
 
@@ -228,7 +229,11 @@ export function CheckInPage() {
             title={FAIL_TEXT[failCode].title}
             desc={FAIL_TEXT[failCode].desc}
           >
-            <ManualHint />
+            {failCode === 'UNREGISTERED_DEVICE' ? (
+              <DeviceChangeBox />
+            ) : (
+              <ManualRequestBox reason={`출석 실패: ${FAIL_TEXT[failCode].title}`} />
+            )}
           </Hero>
         )}
 
@@ -256,7 +261,7 @@ export function CheckInPage() {
                 <p>Safari 메뉴 → 설정 → 웹사이트 → 마이크 → 허용</p>
               </div>
             </div>
-            <ManualHint />
+            <ManualRequestBox reason="마이크 권한 문제" />
           </Hero>
         )}
 
@@ -274,7 +279,7 @@ export function CheckInPage() {
             title={'이 기기는 출석 신호를\n받을 수 없어요'}
             desc="마이크가 없거나 높은 소리를 받지 못하는 기기예요."
           >
-            <ManualHint />
+            <ManualRequestBox reason="기기가 신호를 받지 못함" />
           </Hero>
         )}
         <div className="checkin-actions">
@@ -331,16 +336,5 @@ function ResultCard({ result }: { result: CheckInResult }) {
         </div>
       )}
     </dl>
-  );
-}
-
-function ManualHint() {
-  return (
-    <div className="info-box">
-      <IconAlert size={20} />
-      <div>
-        계속 안 되면 <b>교수님께 수동 출석</b>을 요청해주세요. 교수님 화면에서 바로 출석 처리할 수 있어요.
-      </div>
-    </div>
   );
 }

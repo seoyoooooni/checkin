@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api, type Course, type Student } from '../../api';
+import { api, type Course, type ManualDecision, type ManualRequest, type SessionSummary, type Student } from '../../api';
 import type { BandId } from '../../audio/protocol';
 import { UltrasonicTransmitter } from '../../audio/transmitter';
 import { IconChevron, IconPause, IconSpeaker } from '../../components/icons';
@@ -34,6 +34,12 @@ export function CoursePage() {
   const [removing, setRemoving] = useState<Student | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
 
+  const [history, setHistory] = useState<SessionSummary[] | null>(null);
+  const [pending, setPending] = useState<ManualRequest[]>([]);
+  const [historyError, setHistoryError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [deciding, setDeciding] = useState<string | null>(null);
+
   const joinOpen = !!course?.joinOpen;
 
   useEffect(() => {
@@ -52,6 +58,54 @@ export function CoursePage() {
       setStudents(await api.getStudents(courseId));
     } catch {}
   }, [courseId]);
+
+  const loadHistory = useCallback(async () => {
+    try {
+      const [sessions, requests] = await Promise.all([
+        api.getCourseSessions(courseId),
+        api.getCourseRequests(courseId),
+      ]);
+      setHistory(sessions);
+      setPending(requests);
+    } catch (e) {
+      setHistoryError(e instanceof Error ? e.message : '출석 기록을 불러오지 못했어요');
+    }
+  }, [courseId]);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
+
+  const exportCsv = async () => {
+    setExporting(true);
+    setHistoryError('');
+    try {
+      const { blob, filename } = await api.exportCourse(courseId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setHistoryError(e instanceof Error ? e.message : '출석부를 내려받지 못했어요');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const decide = async (request: ManualRequest, decision: ManualDecision) => {
+    setDeciding(request.id);
+    setHistoryError('');
+    try {
+      await api.decideRequest(request.id, decision);
+      await loadHistory();
+    } catch (e) {
+      setHistoryError(e instanceof Error ? e.message : '요청을 처리하지 못했어요');
+    } finally {
+      setDeciding(null);
+    }
+  };
 
   useEffect(() => {
     void loadStudents();
@@ -295,6 +349,79 @@ export function CoursePage() {
         </section>
       </div>
 
+      <section className="card history">
+        <div className="history-head">
+          <h2 className="card-title">출석 기록</h2>
+          <button className="btn btn-secondary btn-sm" onClick={exportCsv} disabled={exporting || !history?.length}>
+            {exporting ? '내려받는 중' : '출석부 CSV 내려받기'}
+          </button>
+        </div>
+        {historyError && <p className="error-text student-add-error">{historyError}</p>}
+
+        {pending.length > 0 && (
+          <div className="requests">
+            <h3 className="card-title num">정정 요청 {pending.length}건</h3>
+            <ul className="request-list">
+              {pending.map((r) => (
+                <li key={r.id} className="request-row">
+                  <div className="request-who">
+                    <b>{r.name}</b>
+                    <span className="num">{r.studentNumber}</span>
+                    {r.sessionStartedAt && <span className="num">{dateTime(r.sessionStartedAt)} 수업</span>}
+                  </div>
+                  {r.reason && <p className="request-reason">{r.reason}</p>}
+                  <div className="request-actions">
+                    <button className="btn btn-primary btn-sm" disabled={deciding === r.id} onClick={() => decide(r, 'PRESENT')}>
+                      출석
+                    </button>
+                    <button className="btn btn-secondary btn-sm" disabled={deciding === r.id} onClick={() => decide(r, 'LATE')}>
+                      지각
+                    </button>
+                    <button className="btn btn-grey btn-sm" disabled={deciding === r.id} onClick={() => decide(r, 'REJECTED')}>
+                      거절
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {history?.length === 0 && <p className="empty">아직 진행한 출석이 없어요</p>}
+        {history && history.length > 0 && (
+          <div className="history-scroll">
+            <table className="history-table num">
+              <thead>
+                <tr>
+                  <th>수업</th>
+                  <th>상태</th>
+                  <th>출석</th>
+                  <th>지각</th>
+                  <th>미출석</th>
+                  <th>의심</th>
+                  <th>출석률</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((h) => (
+                  <tr key={h.id}>
+                    <td>
+                      <Link to={`/professor/sessions/${h.id}`}>{dateTime(h.startedAt)}</Link>
+                    </td>
+                    <td>{h.status === 'OPEN' ? '진행 중' : '종료'}</td>
+                    <td>{h.counts.present}</td>
+                    <td>{h.counts.late}</td>
+                    <td>{h.counts.absent}</td>
+                    <td>{h.counts.suspicious}</td>
+                    <td>{h.counts.total ? Math.round(((h.counts.present + h.counts.late) / h.counts.total) * 100) : 0}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <Modal
         open={!!removing}
         onClose={() => !removeBusy && setRemoving(null)}
@@ -314,4 +441,14 @@ export function CoursePage() {
       </Modal>
     </PortalLayout>
   );
+}
+
+function dateTime(iso: string) {
+  return new Date(iso).toLocaleString('ko-KR', {
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 }
