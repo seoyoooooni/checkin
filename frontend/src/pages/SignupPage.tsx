@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { homePathOf, useAuth } from '../auth/AuthContext';
 import { AuthLayout } from '../components/AuthLayout';
-import { IconIdCard, IconLock, IconUser } from '../components/icons';
 
 const MIN_PASSWORD = 8;
 
@@ -53,62 +52,50 @@ export function SignupPage() {
         <div className="login-fields">
           <label className="login-field">
             <span className="login-label">아이디</span>
-            <span className="login-input-wrap">
-              <IconIdCard size={24} className="login-input-icon" />
-              <input
-                className="login-input"
-                value={number}
-                onChange={(e) => setNumber(e.target.value)}
-                placeholder="학번 또는 교번"
-                autoComplete="username"
-                autoFocus
-              />
-            </span>
+            <input
+              className="login-input"
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+              placeholder="학번 또는 교번"
+              autoComplete="username"
+              autoFocus
+            />
           </label>
 
           <label className="login-field">
             <span className="login-label">이름</span>
-            <span className="login-input-wrap">
-              <IconUser size={24} className="login-input-icon" />
-              <input
-                className="login-input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="이름을 입력해주세요"
-                autoComplete="name"
-              />
-            </span>
+            <input
+              className="login-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="이름을 입력해주세요"
+              autoComplete="name"
+            />
           </label>
 
           <label className="login-field">
             <span className="login-label">비밀번호</span>
-            <span className="login-input-wrap">
-              <IconLock size={24} className="login-input-icon" />
-              <input
-                className="login-input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="8자 이상 입력해주세요"
-                autoComplete="new-password"
-              />
-            </span>
+            <input
+              className="login-input"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="8자 이상 입력해주세요"
+              autoComplete="new-password"
+            />
             {shortPassword && <span className="signup-hint bad">8자 이상이어야 해요</span>}
           </label>
 
           <label className="login-field">
             <span className="login-label">비밀번호 확인</span>
-            <span className="login-input-wrap">
-              <IconLock size={24} className="login-input-icon" />
-              <input
-                className="login-input"
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="비밀번호를 한 번 더 입력해주세요"
-                autoComplete="new-password"
-              />
-            </span>
+            <input
+              className="login-input"
+              type="password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="비밀번호를 한 번 더 입력해주세요"
+              autoComplete="new-password"
+            />
             {mismatch && <span className="signup-hint bad">비밀번호가 서로 달라요</span>}
           </label>
 

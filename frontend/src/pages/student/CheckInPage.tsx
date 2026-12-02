@@ -205,7 +205,7 @@ export function CheckInPage() {
 
         {phase === 'success' && result && (
           <Hero
-            visual={<ResultIcon tone={result.code === 'LATE' ? 'orange' : 'green'} icon={<IconCheck size={44} />} />}
+            visual={<ResultIcon tone={result.code === 'LATE' ? 'orange' : 'green'} icon={<IconCheck size={30} />} />}
             title={result.code === 'LATE' ? '지각으로 출석했어요' : '출석했어요'}
             desc={result.code === 'LATE' ? '지각 기준 시간이 지나서 지각으로 기록됐어요.' : '오늘 수업도 화이팅이에요!'}
           >
@@ -215,7 +215,7 @@ export function CheckInPage() {
 
         {phase === 'already' && result && (
           <Hero
-            visual={<ResultIcon tone="blue" icon={<IconCheck size={44} />} />}
+            visual={<ResultIcon tone="blue" icon={<IconCheck size={30} />} />}
             title="이미 출석했어요"
             desc="오늘 이 수업은 출석이 끝났어요."
           >
@@ -225,7 +225,7 @@ export function CheckInPage() {
 
         {phase === 'fail' && (
           <Hero
-            visual={<ResultIcon tone="grey" icon={<IconAlert size={44} />} />}
+            visual={<ResultIcon tone="grey" icon={<IconAlert size={30} />} />}
             title={FAIL_TEXT[failCode].title}
             desc={FAIL_TEXT[failCode].desc}
           >
@@ -239,7 +239,7 @@ export function CheckInPage() {
 
         {phase === 'denied' && (
           <Hero
-            visual={<ResultIcon tone="red" icon={<IconX size={40} />} />}
+            visual={<ResultIcon tone="red" icon={<IconX size={30} />} />}
             title={'마이크 권한이\n필요해요'}
             desc="권한을 켠 뒤 다시 시도해주세요."
           >
@@ -267,7 +267,7 @@ export function CheckInPage() {
 
         {phase === 'insecure' && (
           <Hero
-            visual={<ResultIcon tone="grey" icon={<IconAlert size={44} />} />}
+            visual={<ResultIcon tone="grey" icon={<IconAlert size={30} />} />}
             title={'보안 연결에서만\n마이크를 쓸 수 있어요'}
             desc={'https 주소로 접속해주세요.\n개발 중이라면 npm run dev:https 로 띄우면 돼요.'}
           />
@@ -275,7 +275,7 @@ export function CheckInPage() {
 
         {phase === 'unsupported' && (
           <Hero
-            visual={<ResultIcon tone="grey" icon={<IconAlert size={44} />} />}
+            visual={<ResultIcon tone="grey" icon={<IconAlert size={30} />} />}
             title={'이 기기는 출석 신호를\n받을 수 없어요'}
             desc="마이크가 없거나 높은 소리를 받지 못하는 기기예요."
           >

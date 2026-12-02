@@ -1,9 +1,11 @@
 .admin-tabs {
   max-width: 480px;
   margin-bottom: 16px;
+  background: var(--grey-200);
 }
 .admin-card {
-  padding: 8px 0;
+  padding: 0;
+  overflow: hidden;
 }
 .admin-card > .error-text,
 .admin-card > .empty {
@@ -67,7 +69,7 @@
 .admin-result {
   margin-top: 14px;
   padding: 14px 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--grey-50);
   font-size: 14px;
 }
@@ -78,7 +80,7 @@
 .admin-result ul {
   margin: 8px 0 0;
   padding-left: 18px;
-  color: var(--red-500);
+  color: var(--danger);
 }
 .admin-table {
   width: 100%;
@@ -92,25 +94,32 @@
   white-space: nowrap;
   border-top: 1px solid var(--grey-100);
 }
+.admin-table th:first-child,
+.admin-table td:first-child {
+  padding-left: 20px;
+}
 .admin-table th {
-  font-weight: 600;
-  color: var(--grey-500);
   border-top: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--grey-50);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--grey-600);
 }
 .admin-bar {
   display: inline-block;
   width: 64px;
-  height: 6px;
+  height: 4px;
   margin-right: 8px;
   vertical-align: middle;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--grey-100);
   overflow: hidden;
 }
 .admin-bar span {
   display: block;
   height: 100%;
-  background: var(--blue-500);
+  background: var(--primary);
 }
 .admin-scroll {
   overflow-x: auto;

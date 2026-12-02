@@ -5,8 +5,8 @@
 }
 .lab-head h1 {
   margin: 0 0 8px;
-  font-size: 26px;
-  font-weight: 800;
+  font-size: 22px;
+  font-weight: 700;
 }
 .lab-head p {
   margin: 0 0 20px;
@@ -43,7 +43,7 @@
 .lab-status {
   margin: 0;
   font-weight: 600;
-  color: var(--blue-500);
+  color: var(--primary);
 }
 .lab-note {
   margin: 0;

@@ -24,12 +24,12 @@ export function Hero({
 
 export function Pulse({ on }: { on: boolean }) {
   return (
-    <div className={`pulse-wrap ${on ? 'on' : 'off'}`} style={{ width: 96, height: 96 }}>
+    <div className={`pulse-wrap ${on ? 'on' : 'off'}`} style={{ width: 80, height: 80 }}>
       <span className="pulse-ring" />
       <span className="pulse-ring" />
       <span className="pulse-ring" />
-      <span className="pulse-core" style={{ width: 96, height: 96, background: on ? undefined : 'var(--blue-500)' }}>
-        <IconMic size={40} />
+      <span className="pulse-core" style={{ width: 80, height: 80 }}>
+        <IconMic size={32} />
       </span>
     </div>
   );

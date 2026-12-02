@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { USE_SAMPLE } from '../api';
 import { homePathOf, useAuth } from '../auth/AuthContext';
 import { AuthLayout } from '../components/AuthLayout';
-import { IconCheck, IconLock, IconUser } from '../components/icons';
+import { IconCheck } from '../components/icons';
 
 const REMEMBER_KEY = 'pulsein-remember-id';
 
@@ -51,39 +51,33 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <form className="login-form" onSubmit={onSubmit}>
-        <h1 className="login-title">통합로그인</h1>
+        <h1 className="login-title">로그인</h1>
 
         <div className="login-fields">
           <label className="login-field">
             <span className="login-label">아이디</span>
-            <span className="login-input-wrap">
-              <IconUser size={24} className="login-input-icon" />
-              <input
-                className="login-input"
-                value={number}
-                onChange={(e) => setNumber(e.target.value)}
-                placeholder="학번 또는 교번을 입력해주세요"
-                autoComplete="username"
-                inputMode="text"
-                autoFocus={!number}
-              />
-            </span>
+            <input
+              className="login-input"
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+              placeholder="학번 또는 교번을 입력해주세요"
+              autoComplete="username"
+              inputMode="text"
+              autoFocus={!number}
+            />
           </label>
 
           <label className="login-field">
             <span className="login-label">비밀번호</span>
-            <span className="login-input-wrap">
-              <IconLock size={24} className="login-input-icon" />
-              <input
-                className="login-input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="비밀번호를 입력해주세요"
-                autoComplete="current-password"
-                autoFocus={!!number}
-              />
-            </span>
+            <input
+              className="login-input"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="비밀번호를 입력해주세요"
+              autoComplete="current-password"
+              autoFocus={!!number}
+            />
           </label>
 
           <label className="login-remember">

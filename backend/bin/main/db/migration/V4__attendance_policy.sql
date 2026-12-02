@@ -1,0 +1,2 @@
+ALTER TABLE courses ADD COLUMN fail_absences INT NOT NULL DEFAULT 4;
+ALTER TABLE courses ADD COLUMN lates_per_absence INT NOT NULL DEFAULT 3;

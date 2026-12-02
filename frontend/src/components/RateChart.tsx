@@ -23,7 +23,7 @@ function Bars({ sessions, average, width: WIDTH }: Props & { width: number }) {
   const innerW = WIDTH - PAD.left - PAD.right;
   const innerH = HEIGHT - PAD.top - PAD.bottom;
   const step = innerW / sessions.length;
-  const barW = Math.min(36, step * 0.6);
+  const barW = Math.min(28, step * 0.5);
   const y = (rate: number) => PAD.top + innerH * (1 - rate / 100);
   const labelEvery = Math.ceil((sessions.length * 44) / innerW);
 
@@ -46,7 +46,7 @@ function Bars({ sessions, average, width: WIDTH }: Props & { width: number }) {
               y={y(s.rate)}
               width={barW}
               height={Math.max(0, innerH * (s.rate / 100))}
-              rx={4}
+              rx={2}
               className={s.rate < average - 10 ? 'rate-bar low' : 'rate-bar'}
             >
               <title>

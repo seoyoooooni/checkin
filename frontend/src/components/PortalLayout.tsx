@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { homePathOf, useAuth } from '../auth/AuthContext';
-import { IconLogout } from './icons';
 import { NotificationButton } from './NotificationButton';
 
 export function PortalLayout({ children }: { children: ReactNode }) {
@@ -18,12 +17,10 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           <span className="portal-spacer" />
           {user && <NotificationButton />}
           {user && (
-            <div className="user-chip">
-              <b className="num">
-                {user.name}
-                {user.number && <span className="user-chip-num"> / {user.number}</span>}
-              </b>
-            </div>
+            <span className="user-name num">
+              {user.name}
+              {user.number && <span className="user-number">{user.number}</span>}
+            </span>
           )}
           <button
             className="logout-btn"
@@ -32,7 +29,6 @@ export function PortalLayout({ children }: { children: ReactNode }) {
               navigate('/login', { replace: true });
             }}
           >
-            <IconLogout size={20} />
             로그아웃
           </button>
         </div>

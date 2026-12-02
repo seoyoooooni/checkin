@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, type AttendanceSession, type Course, type CourseInput } from '../../api';
-import { IconBook, IconPlus } from '../../components/icons';
+import { IconPlus } from '../../components/icons';
 import { Modal } from '../../components/Modal';
 import { PortalLayout } from '../../components/PortalLayout';
 import './professor.css';
@@ -95,10 +95,7 @@ export function CourseListPage() {
     <PortalLayout>
       <div className="page-head">
         <div>
-          <h1 className="page-title with-icon">
-            <IconBook size={26} />
-            담당 강의
-          </h1>
+          <h1 className="page-title">담당 강의</h1>
         </div>
         <button className="btn btn-primary" onClick={openCreate}>
           <IconPlus size={18} />

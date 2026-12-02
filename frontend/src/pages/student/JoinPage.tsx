@@ -183,7 +183,7 @@ export function JoinPage() {
 
         {(phase === 'found' || phase === 'joining') && course && (
           <Hero
-            visual={<ResultIcon tone="blue" icon={<IconBook size={40} />} />}
+            visual={<ResultIcon tone="blue" icon={<IconBook size={30} />} />}
             title={courseTitle}
             desc="이 강의에 참여할까요?"
           >
@@ -193,7 +193,7 @@ export function JoinPage() {
 
         {phase === 'joined' && course && (
           <Hero
-            visual={<ResultIcon tone="green" icon={<IconCheck size={44} />} />}
+            visual={<ResultIcon tone="green" icon={<IconCheck size={30} />} />}
             title="참여했어요"
             desc={`${courseTitle} 수강생으로 등록됐어요.`}
           />
@@ -201,7 +201,7 @@ export function JoinPage() {
 
         {phase === 'already' && course && (
           <Hero
-            visual={<ResultIcon tone="blue" icon={<IconCheck size={44} />} />}
+            visual={<ResultIcon tone="blue" icon={<IconCheck size={30} />} />}
             title="이미 참여한 강의예요"
             desc={courseTitle}
           />
@@ -209,7 +209,7 @@ export function JoinPage() {
 
         {phase === 'fail' && (
           <Hero
-            visual={<ResultIcon tone="grey" icon={<IconAlert size={44} />} />}
+            visual={<ResultIcon tone="grey" icon={<IconAlert size={30} />} />}
             title={failText.title}
             desc={failText.desc}
           />
@@ -217,7 +217,7 @@ export function JoinPage() {
 
         {phase === 'denied' && (
           <Hero
-            visual={<ResultIcon tone="red" icon={<IconX size={40} />} />}
+            visual={<ResultIcon tone="red" icon={<IconX size={30} />} />}
             title="마이크 권한이 필요해요"
             desc="브라우저 설정에서 마이크를 허용한 뒤 다시 시도해주세요."
           />
@@ -225,7 +225,7 @@ export function JoinPage() {
 
         {phase === 'insecure' && (
           <Hero
-            visual={<ResultIcon tone="grey" icon={<IconAlert size={44} />} />}
+            visual={<ResultIcon tone="grey" icon={<IconAlert size={30} />} />}
             title={'보안 연결에서만\n마이크를 쓸 수 있어요'}
             desc="https 주소로 접속해주세요."
           />
@@ -233,7 +233,7 @@ export function JoinPage() {
 
         {phase === 'unsupported' && (
           <Hero
-            visual={<ResultIcon tone="grey" icon={<IconAlert size={44} />} />}
+            visual={<ResultIcon tone="grey" icon={<IconAlert size={30} />} />}
             title={'이 기기는 신호를\n받을 수 없어요'}
             desc="교수님께 학번으로 추가해달라고 요청해주세요."
           />

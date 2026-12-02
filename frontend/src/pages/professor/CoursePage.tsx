@@ -273,8 +273,8 @@ export function CoursePage() {
             <span className="pulse-ring" />
             <span className="pulse-ring" />
             <span className="pulse-ring" />
-            <span className="pulse-core" style={{ width: 112, height: 112 }}>
-              <IconSpeaker size={48} />
+            <span className="pulse-core" style={{ width: 88, height: 88 }}>
+              <IconSpeaker size={36} />
             </span>
           </div>
 

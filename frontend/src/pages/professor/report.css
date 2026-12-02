@@ -18,7 +18,7 @@
 .report-tiles {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 8px;
   padding: 0 20px 16px;
 }
 @media (max-width: 720px) {
@@ -31,8 +31,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--grey-50);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 .report-tile span {
   font-size: 13px;
@@ -40,14 +40,14 @@
 }
 .report-tile b {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--grey-900);
 }
 .report-tile.warn b {
-  color: #e08600;
+  color: var(--warning);
 }
 .report-tile.fail b {
-  color: var(--red-500);
+  color: var(--danger);
 }
 
 .report-chart {
@@ -68,13 +68,13 @@
   fill: var(--grey-500);
 }
 .rate-bar {
-  fill: var(--blue-400);
+  fill: var(--primary);
 }
 .rate-bar.low {
-  fill: var(--orange-500);
+  fill: var(--warning-line);
 }
 .rate-average {
-  stroke: var(--blue-600);
+  stroke: var(--grey-500);
   stroke-dasharray: 4 4;
 }
 
@@ -95,15 +95,15 @@
   cursor: pointer;
 }
 .report-number {
-  margin-left: 4px;
+  margin-left: 6px;
   font-size: 12px;
   color: var(--grey-500);
 }
 .risk-row-warning td {
-  background: #fffaf2;
+  background: #fffbf5;
 }
 .risk-row-fail td {
-  background: #fff6f6;
+  background: #fff8f7;
 }
 .rate-cell {
   display: inline-flex;
@@ -113,16 +113,15 @@
 .rate-track {
   position: relative;
   width: 64px;
-  height: 6px;
-  border-radius: 3px;
+  height: 4px;
+  border-radius: 2px;
   background: var(--grey-100);
   overflow: hidden;
 }
 .rate-track span {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 3px;
-  background: var(--blue-400);
+  background: var(--primary);
 }
 
 .policy-fields {

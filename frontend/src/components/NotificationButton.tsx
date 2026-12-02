@@ -62,7 +62,6 @@ export function NotificationButton() {
         aria-expanded={open}
       >
         <IconBell size={20} />
-        <span className="notify-label">{state === 'on' ? '알림 켜짐' : '알림'}</span>
       </button>
       {open && (
         <div className="notify-pop" role="dialog">

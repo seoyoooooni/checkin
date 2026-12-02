@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, type Course, type MyStanding } from '../../api';
 import { useAuth } from '../../auth/AuthContext';
-import { IconBook, IconMic, IconPlus } from '../../components/icons';
+import { IconPlus } from '../../components/icons';
 import { PortalLayout } from '../../components/PortalLayout';
 import { RiskBadge, riskMessage } from '../../components/RiskBadge';
 import './student.css';
@@ -30,13 +30,9 @@ export function StudentHomePage() {
   return (
     <PortalLayout>
       <section className="checkin-banner">
-        <div className="checkin-banner-icon">
-          <IconMic size={30} />
-        </div>
         <div className="checkin-banner-text">
-          <h1>
-            {user?.name ? `${user.name}님, ` : ''}강의실에 도착했나요?
-          </h1>
+          <p className="checkin-banner-label">출석</p>
+          <h1>{user?.name ? `${user.name}님, ` : ''}강의실에 도착했나요?</h1>
         </div>
         <button className="checkin-banner-btn" onClick={() => navigate('/student/check-in')}>
           출석하기
@@ -51,9 +47,7 @@ export function StudentHomePage() {
       )}
 
       <div className="page-head student-courses-head">
-        <h2 className="page-title with-icon">
-          <IconBook size={26} />내 수강 과목
-        </h2>
+        <h2 className="page-title">내 수강 과목</h2>
         <div className="student-head-actions">
           <button className="btn btn-grey" onClick={() => navigate('/student/attendance')}>
             내 출석 기록
